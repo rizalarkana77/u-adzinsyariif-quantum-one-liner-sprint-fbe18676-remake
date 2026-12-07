@@ -1,23 +1,31 @@
-// Quantum One-Liner Sprint entry (remake; Node 22, standard library only).
-// Writes exactly one line (at most 280 characters) to entry.txt in the
-// output directory. Outside the grader's container, MAKEFUN_OUTPUT_DIR
-// stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Quantum One-Liner Sprint — remake entrypoint.
 //
-// The line is fixed, so two runs write identical bytes. The gate wants
-// UTF-8 text of 1 to 280 characters, not only white space; the line below
-// is 87 characters.
-//
-// The joke: a quantum computer with stage fright. It had the answer ready,
-// then being observed collapsed it — and it can no longer tell its answers
-// from itself.
+// The whole program is a single fixed sentence spoken by a quantum
+// computer that refuses to settle on an answer until measurement
+// forces the issue. A constant keeps both grader runs byte-identical,
+// and the gate check below fails loudly instead of writing a bad entry.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const line =
-  'I had the answer all worked out, then someone observed me and I forgot which one I was.';
+const spokenLine =
+  "I'm not indecisive — I'm just waiting for someone to measure my opinion.";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'entry.txt'), line + '\n', 'utf8');
+function checkGate(text: string): void {
+  const length = [...text].length;
+  if (length < 1 || length > 280) {
+    throw new Error(`line length ${length} is outside 1..280`);
+  }
+  if (text.includes("\n") || text.trim().length === 0) {
+    throw new Error("line must be one non-blank line");
+  }
+}
+
+function main(): void {
+  checkGate(spokenLine);
+  const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(destination, { recursive: true });
+  writeFileSync(join(destination, "entry.txt"), `${spokenLine}\n`, "utf8");
+}
+
+main();
